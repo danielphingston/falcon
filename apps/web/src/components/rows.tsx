@@ -109,7 +109,11 @@ export function WorkpaperRow({ wp, l, openPoints, hideEngagement, rereview }: { 
         className="rounded-lg border border-transparent bg-transparent py-1 text-right text-xs font-semibold outline-none hover:border-[var(--border)]"
         value={wp.status}
         onClick={(e) => e.stopPropagation()}
-        onChange={(e) => act(`${wp.ref} → ${labels.wpStatus[e.target.value as WorkPaper["status"]]}`, (ctx) => setWorkpaperStatus(ctx, wp.id, e.target.value as WorkPaper["status"]))}
+        onChange={(e) => {
+          // Read the choice now: act() awaits before running, and by then React has put the controlled select back.
+          const status = e.target.value as WorkPaper["status"];
+          void act(`${wp.ref} → ${labels.wpStatus[status]}`, (ctx) => setWorkpaperStatus(ctx, wp.id, status));
+        }}
         aria-label="Work paper status"
       >
         {Object.entries(labels.wpStatus).map(([v, label]) => (

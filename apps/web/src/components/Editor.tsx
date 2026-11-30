@@ -457,7 +457,10 @@ function BooksToggle({ item }: { item: EntityMap["infoRequests"] }) {
         type="checkbox"
         className="mt-1"
         checked={on}
-        onChange={(e) => void act(e.target.checked ? "Marked as the books" : "No longer the books", (ctx) => update(ctx, "infoRequests", item.id, { books: e.target.checked }))}
+        onChange={(e) => {
+          const books = e.target.checked;
+          void act(books ? "Marked as the books" : "No longer the books", (ctx) => update(ctx, "infoRequests", item.id, { books }));
+        }}
       />
       <span>
         This is the books (TB / GL / accounting backup)
