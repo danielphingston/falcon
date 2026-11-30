@@ -38,6 +38,7 @@ import { EmptyState, Pill, statusTone, type Tone } from "./ui";
 import { Bar, PlanImport, PlanInfoDetails, UnmatchedNames, WorkPlanTab } from "./WorkPlan";
 import { WorkProgramme } from "./WorkProgramme";
 import { openStepLinks, openWorkpaperForm } from "./WorkpaperForm";
+import { WeeklyReportSheet } from "./WeeklyReport";
 
 const STATE_TONE: Record<StepState, Tone> = { open: "slate", wip: "blue", to_review: "indigo", in_review: "blue", points_raised: "amber", closed: "green", na: "slate" };
 const READY_TONE: Record<Readiness, Tone> = { ready: "green", canStart: "blue", blocked: "red", likelyNa: "slate", noInput: "slate", suggested: "amber", unlinked: "slate" };
@@ -69,6 +70,7 @@ export function ProgrammeTab({ snap, engagementId }: { snap: Snapshot; engagemen
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(JSON.parse(readKey(`prog-collapsed:${engagementId}`) ?? "[]") as string[]));
   const [legacy, setLegacy] = useState(() => readKey("prog-legacy") === "1");
   const [importing, setImporting] = useState(false);
+  const [reporting, setReporting] = useState(false);
   // Selecting steps for bulk actions (make them procedures of another step, mark N/A).
   const [selected, setSelected] = useState<Set<string> | null>(null);
   const [target, setTarget] = useState("");
@@ -104,7 +106,12 @@ export function ProgrammeTab({ snap, engagementId }: { snap: Snapshot; engagemen
             <p className="font-semibold">{e.planInfo?.title[0] ?? "Programme"}</p>
             <p className="truncate text-xs muted">{[...(e.planInfo?.title.slice(1, 3) ?? []), e.planInfo?.file].filter(Boolean).join(" · ") || (steps.length ? `${steps.length} worksteps` : "Import the work plan to fill the programme.")}</p>
           </div>
-          <div className="flex shrink-0 gap-1.5">
+          <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+            {steps.length > 0 && (
+              <button className="btn btn-primary btn-sm" onClick={() => setReporting(true)}>
+                <Icon name="mail" size={14} /> Weekly report
+              </button>
+            )}
             <button className="btn btn-soft btn-sm" onClick={() => openWorkpaperForm({ engagementId })}>
               <Icon name="plus" size={14} /> Workpaper
             </button>
@@ -330,6 +337,7 @@ export function ProgrammeTab({ snap, engagementId }: { snap: Snapshot; engagemen
       </div>
 
       <PlanImport open={importing} onClose={() => setImporting(false)} engagement={e} existing={steps} people={snap.people} />
+      <WeeklyReportSheet snap={snap} engagementId={engagementId} open={reporting} onClose={() => setReporting(false)} />
     </div>
   );
 }
